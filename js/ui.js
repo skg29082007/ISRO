@@ -69,6 +69,10 @@ class UIController {
         if (module === 'scenario') scenarioEngine.buildUI();
         if (module === 'architecture') chartManager.createArchitectureDiagram('arch-container');
         if (module === 'nowcast') this.showNowcastPanel();
+        if (module === 'agents') {
+            agentSystem.buildUI('agent-system-content');
+            if (!agentSystem.running) agentSystem.init();
+        }
     }
 
     // ─── Nowcast Panel ──────────────────────────────────────
@@ -420,7 +424,7 @@ class UIController {
         document.addEventListener('keydown', (e) => {
             if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
 
-            const moduleKeys = { '1': 'climate', '2': 'nowcast', '3': 'impact', '4': 'scenario', '5': 'architecture', '6': 'about' };
+            const moduleKeys = { '1': 'climate', '2': 'nowcast', '3': 'impact', '4': 'scenario', '5': 'agents', '6': 'architecture', '7': 'about' };
             if (moduleKeys[e.key]) { this.switchModule(moduleKeys[e.key]); e.preventDefault(); }
             if (e.key === ' ') { this.playing = !this.playing; e.preventDefault(); }
             if (e.key === 't' || e.key === 'T') { this.startTour(); e.preventDefault(); }

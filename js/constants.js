@@ -231,15 +231,16 @@ const CONFIG = {
 
     // ─── Guided Tour Steps ──────────────────────────────────
     tourSteps: [
-        { target: '#top-bar',         title: 'Welcome',                 text: 'Welcome to India\'s AI-Powered Climate Digital Twin — built with 100% indigenous data from ISRO, IMD, and NCMRWF.', module: null },
-        { target: '#data-pipeline',   title: 'Live Data Ingestion',     text: 'Real-time data streams from INSAT-3D satellites, IMD ground stations, and Oceansat scatterometers feed the twin continuously.', module: null },
+        { target: '#top-bar',         title: 'Welcome',                 text: 'Welcome to India\'s AI-Powered Climate Digital Twin — built with Google Gemini, TensorFlow.js, Earth Engine, and indigenous ISRO/IMD data.', module: null },
+        { target: '#data-pipeline',   title: 'Live Data Ingestion',     text: 'Real-time data streams from INSAT-3D satellites, IMD ground stations, and Oceansat scatterometers feed the twin continuously via Google Earth Engine.', module: null },
         { target: '#map',             title: 'Climate State',           text: 'The map shows the current atmospheric state — temperature, rainfall, winds — fused from multiple data sources into a unified grid.', module: 'climate' },
-        { target: '#panel-nowcast',   title: 'AI Nowcasting',           text: 'A ConvLSTM neural network predicts rainfall evolution over the next 6 hours, with confidence intervals from ensemble runs.', module: 'nowcast' },
+        { target: '#panel-nowcast',   title: 'AI Nowcasting',           text: 'A ConvLSTM neural network (TensorFlow.js) predicts rainfall evolution over the next 6 hours, with confidence intervals from ensemble runs.', module: 'nowcast' },
         { target: '#sr-toggle',       title: 'AI Super-Resolution',     text: 'SRGAN downscales from 25km to 4km resolution — delivering district-level precision from coarse satellite data.', module: 'nowcast' },
         { target: '#panel-impact',    title: 'Sectoral Impact',         text: 'Climate variables are translated into actionable indices: drought severity, flood risk, crop stress, and water availability.', module: 'impact' },
         { target: '#panel-scenario',  title: 'Scenario Studio',         text: 'The What-If engine lets you perturb climate parameters and instantly see cascading impacts across all sectors.', module: 'scenario' },
-        { target: '#panel-architecture', title: 'Architecture',         text: 'The 6-layer architecture processes data from ingestion through AI analytics to decision support, entirely on Indian infrastructure.', module: 'architecture' },
-        { target: '#top-bar',         title: 'Atmanirbhar Bharat',      text: 'This digital twin demonstrates India\'s capability to build world-class climate intelligence using indigenous satellites, models, and AI. 🇮🇳', module: null }
+        { target: '#panel-agents',    title: 'AI Agent System',         text: '4 autonomous agents with chain-of-thought reasoning: Data Agent (Earth Engine), Analysis Agent (Gemini Pro), Advisory Agent (Cloud Functions), Forecast Agent (TensorFlow.js). They reason, decide, and act independently.', module: 'agents' },
+        { target: '#panel-architecture', title: 'Architecture',         text: 'The 6-layer architecture processes data from ingestion through AI analytics to decision support, powered by Google Cloud and Indian infrastructure.', module: 'architecture' },
+        { target: '#top-bar',         title: 'Atmanirbhar Bharat',      text: 'This digital twin demonstrates India\'s capability to build world-class climate intelligence using Google AI + indigenous satellites and models. 🇮🇳', module: null }
     ]
 };
 
