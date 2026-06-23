@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ISRO Climate Digital Twin — India's Living Climate Model</title>
+    <meta name="description" content="AI-powered Climate Digital Twin for India built on ISRO/IMD national data infrastructure. Real-time simulation, scenario analysis, and sectoral impact assessment.">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <!-- App CSS -->
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/map.css">
+
+    <style>
+        /* Favicon fallback */
+        link[rel="icon"] { display: none; }
+    </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- LOADING OVERLAY                                            -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div id="loading-overlay">
+    <div class="loading-content">
+        <div class="loading-icon">🛰️</div>
+        <div class="loading-text">ISRO Climate Digital Twin</div>
+        <div class="loading-sub">Initializing India's AI-Powered Climate Intelligence Platform</div>
+        <div class="loading-bar"></div>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-top:12px;font-family:var(--font-mono);font-size:0.62rem;color:var(--text-dim);text-align:left;max-width:300px;margin-left:auto;margin-right:auto;">
+            <div style="animation:fadeIn 0.5s ease 0.3s backwards;">▸ Connecting to INSAT-3D/3DR satellite feed...</div>
+            <div style="animation:fadeIn 0.5s ease 0.8s backwards;">▸ Loading 55 IMD ground stations...</div>
+            <div style="animation:fadeIn 0.5s ease 1.3s backwards;">▸ Initializing ConvLSTM nowcasting model...</div>
+            <div style="animation:fadeIn 0.5s ease 1.8s backwards;">▸ Building 31×30 climate grid...</div>
+            <div style="animation:fadeIn 0.5s ease 2.3s backwards;">▸ Calibrating SRGAN super-resolution...</div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- NOTIFICATION CONTAINER                                      -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div id="notification-container"></div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- TOUR OVERLAY                                                -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div id="tour-overlay"></div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- MAIN APPLICATION SHELL                                      -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div id="app">
+
+    <!-- ─── TOP BAR ──────────────────────────────────────────── -->
+    <header id="top-bar">
+        <div class="brand">
+            <span class="brand-icon">🛰️</span>
+            <div>
+                <div class="brand-name">ISRO Climate Digital Twin</div>
+                <div class="brand-sub">National Climate Intelligence Platform</div>
+            </div>
+        </div>
+
+        <div class="top-bar-center">
+            <div id="system-status">
+                <span class="status-led"></span>
+                INITIALIZING
+            </div>
+        </div>
+
+        <div class="top-bar-right">
+            <div class="clock">
+                <div class="clock-time" id="system-clock">--:--:--</div>
+                <div class="clock-date" id="system-date">--</div>
+            </div>
+            <button class="tour-btn" onclick="ui.startTour()">🎯 Guided Tour</button>
+        </div>
+    </header>
+
+    <!-- ─── SIDEBAR NAVIGATION ───────────────────────────────── -->
+    <nav id="sidebar">
+        <div class="nav-item active" data-module="climate" title="Climate Overview">
+            🌍
+            <span class="nav-tooltip">Climate Overview [1]</span>
+        </div>
+        <div class="nav-item" data-module="nowcast" title="AI Nowcasting">
+            🤖
+            <span class="nav-tooltip">AI Nowcasting [2]</span>
+        </div>
+        <div class="nav-item" data-module="impact" title="Impact Analysis">
+            ⚡
+            <span class="nav-tooltip">Impact Analysis [3]</span>
+        </div>
+        <div class="nav-item" data-module="scenario" title="What-If Scenarios">
+            🔬
+            <span class="nav-tooltip">What-If Scenarios [4]</span>
+        </div>
+        <div class="nav-item" data-module="architecture" title="System Architecture">
+            🏗️
+            <span class="nav-tooltip">Architecture [5]</span>
+        </div>
+        <div class="nav-item" data-module="about" title="About / Credits">
+            ℹ️
+            <span class="nav-tooltip">About [6]</span>
+        </div>
+    </nav>
+
+    <!-- ─── MAP CONTAINER ────────────────────────────────────── -->
+    <main id="map-container">
+        <div id="map"></div>
+        <div id="map-split"></div>
+        <div id="split-divider"></div>
+        
+        <!-- Split view labels -->
+        <div class="split-label baseline">🟢 BASELINE</div>
+        <div class="split-label scenario">🟡 SCENARIO</div>
+
+        <!-- AI Overlay -->
+        <div id="ai-overlay"></div>
+
+        <!-- Map Legend -->
+        <div id="map-legend"></div>
+    </main>
+
+    <!-- ─── RIGHT PANEL ──────────────────────────────────────── -->
+    <aside id="right-panel">
+
+        <!-- ═══ CLIMATE OVERVIEW PANEL ═══ -->
+        <div id="panel-climate" class="panel-section active">
+            <div class="panel-title">🌍 Climate State Monitor</div>
+
+            <!-- Monsoon Phase -->
+            <div class="monsoon-badge">
+                <span>🌧️</span>
+                <span id="monsoon-phase">Loading...</span>
+            </div>
+
+            <!-- Stat Grid -->
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">🌡️</div>
+                    <div class="stat-label">Avg Temperature</div>
+                    <div class="stat-value" id="stat-avg-temp">--</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🌧️</div>
+                    <div class="stat-label">Avg Rainfall</div>
+                    <div class="stat-value" id="stat-avg-rain">--</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📊</div>
+                    <div class="stat-label">Rain Departure</div>
+                    <div class="stat-value" id="stat-rain-departure">--</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🏜️</div>
+                    <div class="stat-label">Drought Stress</div>
+                    <div class="stat-value" id="stat-drought-pct">--</div>
+                </div>
+            </div>
+
+            <!-- Layer Switcher -->
+            <div class="chart-title">Map Layer</div>
+            <div class="layer-grid">
+                <button class="layer-btn active" data-layer="rainfall" onclick="ui.switchLayer('rainfall')">🌧️ Rainfall</button>
+                <button class="layer-btn" data-layer="temperature" onclick="ui.switchLayer('temperature')">🌡️ Temperature</button>
+                <button class="layer-btn" data-layer="humidity" onclick="ui.switchLayer('humidity')">💧 Humidity</button>
+                <button class="layer-btn" data-layer="windSpeed" onclick="ui.switchLayer('windSpeed')">💨 Wind</button>
+                <button class="layer-btn" data-layer="cloudCover" onclick="ui.switchLayer('cloudCover')">☁️ Cloud</button>
+                <button class="layer-btn" data-layer="sst" onclick="ui.switchLayer('sst')">🌊 SST</button>
+                <button class="layer-btn" data-layer="soilMoisture" onclick="ui.switchLayer('soilMoisture')">🟤 Soil</button>
+                <button class="layer-btn" data-layer="ndvi" onclick="ui.switchLayer('ndvi')">🌿 NDVI</button>
+                <button class="layer-btn" data-layer="droughtSpi" onclick="ui.switchLayer('droughtSpi')">🏜️ Drought</button>
+                <button class="layer-btn" data-layer="floodRisk" onclick="ui.switchLayer('floodRisk')">🌊 Flood</button>
+            </div>
+
+            <!-- Data Sources Status -->
+            <div class="chart-title" style="margin-top: 8px">Data Ingestion Pipeline</div>
+            <div id="climate-pipeline" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px;">
+                <!-- Filled by JS -->
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="chart-title">Station Alerts</div>
+            <div id="station-alerts" style="max-height:160px; overflow-y:auto;">
+                <div style="font-size:0.72rem; color:var(--text-dim); padding:8px; text-align:center;">
+                    Loading station data...
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══ AI NOWCASTING PANEL ═══ -->
+        <div id="panel-nowcast" class="panel-section">
+            <div class="panel-title">🤖 AI Nowcasting Engine</div>
+            <div id="nowcast-content">
+                <!-- Populated by ui.showNowcastPanel() -->
+            </div>
+        </div>
+
+        <!-- ═══ IMPACT ANALYSIS PANEL ═══ -->
+        <div id="panel-impact" class="panel-section">
+            <div class="panel-title">⚡ Sectoral Impact Analysis</div>
+            <div id="impact-content">
+                <!-- Populated by impactModules.buildUI() -->
+            </div>
+        </div>
+
+        <!-- ═══ SCENARIO PANEL ═══ -->
+        <div id="panel-scenario" class="panel-section">
+            <div class="panel-title">🔬 What-If Scenario Engine</div>
+            <div id="scenario-sliders">
+                <!-- Populated by scenarioEngine.buildUI() -->
+            </div>
+            <div id="scenario-results"></div>
+        </div>
+
+        <!-- ═══ ARCHITECTURE PANEL ═══ -->
+        <div id="panel-architecture" class="panel-section">
+            <div class="panel-title">🏗️ System Architecture</div>
+            <div style="font-size:0.72rem; color:var(--text-dim); margin-bottom:12px;">
+                6-Layer Architecture · Click any layer to navigate
+            </div>
+            <div id="arch-container">
+                <!-- Populated by chartManager.createArchitectureDiagram() -->
+            </div>
+
+            <div style="margin-top:16px;">
+                <div class="chart-title">Technology Stack</div>
+                <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                    <span class="layer-btn" style="cursor:default">INSAT-3D/3DR</span>
+                    <span class="layer-btn" style="cursor:default">Oceansat-3</span>
+                    <span class="layer-btn" style="cursor:default">IMD AWS</span>
+                    <span class="layer-btn" style="cursor:default">ConvLSTM</span>
+                    <span class="layer-btn" style="cursor:default">SRGAN</span>
+                    <span class="layer-btn" style="cursor:default">PINNs</span>
+                    <span class="layer-btn" style="cursor:default">PRATYUSH HPC</span>
+                    <span class="layer-btn" style="cursor:default">Bhuvan GIS</span>
+                    <span class="layer-btn" style="cursor:default">MOSDAC</span>
+                </div>
+            </div>
+
+            <div style="margin-top:16px;">
+                <div class="chart-title">Key Innovations</div>
+                <ul style="font-size:0.72rem; color:var(--text-secondary); padding-left:16px; line-height:1.8;">
+                    <li>Physics-Informed Neural Networks for atmosphere simulation</li>
+                    <li>SRGAN super-resolution: 25km → 4km downscaling</li>
+                    <li>ConvLSTM nowcasting from INSAT-3D TIR/WV channels</li>
+                    <li>Ensemble-based uncertainty quantification</li>
+                    <li>Federated learning across ISRO/IMD data centers</li>
+                    <li>Real-time data assimilation every 15 minutes</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ═══ ABOUT PANEL ═══ -->
+        <div id="panel-about" class="panel-section">
+            <div class="panel-title">ℹ️ About This System</div>
+            
+            <div style="padding:16px; background:var(--bg-glass); border-radius:var(--radius-md); border:1px solid var(--border-glass); margin-bottom:14px;">
+                <div style="font-size:1rem; font-weight:700; margin-bottom:8px;">🛰️ Climate Digital Twin for India</div>
+                <p style="font-size:0.78rem; color:var(--text-secondary); line-height:1.7; margin-bottom:12px;">
+                    A living, breathing virtual copy of India's climate system that updates itself with real observations 
+                    from ISRO satellites and IMD ground stations. Uses AI/ML to merge datasets, correct errors, and run 
+                    accelerated "what-if" simulations for decision support.
+                </p>
+                <p style="font-size:0.78rem; color:var(--text-secondary); line-height:1.7;">
+                    This prototype demonstrates the full architecture of a national-scale Climate Digital Twin, featuring 
+                    real-time data assimilation, AI-powered nowcasting, scenario simulation, and sectoral impact assessment 
+                    across agriculture, water resources, and disaster management.
+                </p>
+            </div>
+
+            <div class="chart-title">Problem Statement</div>
+            <div style="padding:12px; background:var(--bg-glass); border-radius:var(--radius-sm); border:1px solid var(--border-glass); border-left:3px solid var(--accent-blue); margin-bottom:14px;">
+                <p style="font-size:0.72rem; color:var(--text-secondary); line-height:1.6;">
+                    <strong>ISRO Challenge:</strong> Build a Climate Digital Twin powered by India's own national data infrastructure 
+                    (INSAT, Oceansat, IMD, Bhuvan) using AI to accelerate simulations, fill data gaps, and provide actionable 
+                    climate intelligence for policymakers, scientists, and disaster managers.
+                </p>
+            </div>
+
+            <div class="chart-title">Core Capabilities</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px;">
+                <div class="metric-card"><span class="metric-icon">📡</span><span class="metric-label">Data Sources</span><span class="metric-value">8+</span></div>
+                <div class="metric-card"><span class="metric-icon">📍</span><span class="metric-label">IMD Stations</span><span class="metric-value">55</span></div>
+                <div class="metric-card"><span class="metric-icon">💧</span><span class="metric-label">Reservoirs</span><span class="metric-value">15</span></div>
+                <div class="metric-card"><span class="metric-icon">🧪</span><span class="metric-label">Scenario Params</span><span class="metric-value">7</span></div>
+                <div class="metric-card"><span class="metric-icon">🤖</span><span class="metric-label">AI Models</span><span class="metric-value">4</span></div>
+                <div class="metric-card"><span class="metric-icon">📊</span><span class="metric-label">Impact Sectors</span><span class="metric-value">4</span></div>
+            </div>
+
+            <div class="chart-title">Keyboard Shortcuts</div>
+            <div style="font-size:0.68rem; color:var(--text-dim); line-height:2;">
+                <div><kbd style="background:var(--bg-glass);padding:1px 6px;border-radius:3px;border:1px solid var(--border-glass);">1-6</kbd> Switch modules</div>
+                <div><kbd style="background:var(--bg-glass);padding:1px 6px;border-radius:3px;border:1px solid var(--border-glass);">T</kbd> Start guided tour</div>
+                <div><kbd style="background:var(--bg-glass);padding:1px 6px;border-radius:3px;border:1px solid var(--border-glass);">F</kbd> Toggle full map</div>
+                <div><kbd style="background:var(--bg-glass);padding:1px 6px;border-radius:3px;border:1px solid var(--border-glass);">Space</kbd> Pause/Resume</div>
+            </div>
+        </div>
+
+    </aside>
+
+    <!-- ─── BOTTOM BAR ───────────────────────────────────────── -->
+    <footer id="bottom-bar">
+        <!-- Timeline Scrubber -->
+        <div class="timeline-section">
+            <div class="timeline-controls">
+                <button id="timeline-play" title="Play/Pause">⏸</button>
+                <button id="timeline-speed" title="Playback Speed">1x</button>
+            </div>
+            <div style="flex:1; display:flex; flex-direction:column; gap:2px;">
+                <input type="range" id="timeline-slider" min="-24" max="6" step="1" value="0">
+                <div class="timeline-labels">
+                    <span>-24h</span>
+                    <span>-12h</span>
+                    <span id="timeline-label">NOW</span>
+                    <span>+3h</span>
+                    <span>+6h</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Pipeline Status -->
+        <div class="pipeline-section" id="pipeline-sources">
+            <!-- Populated by ui.startDataPipeline() -->
+        </div>
+    </footer>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SCRIPTS                                                     -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+
+<!-- Libraries -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<!-- App Modules (order matters) -->
+<script src="js/constants.js"></script>
+<script src="js/india-geodata.js"></script>
+<script src="js/data-simulator.js"></script>
+<script src="js/map-engine.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/scenario-engine.js"></script>
+<script src="js/impact-modules.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>

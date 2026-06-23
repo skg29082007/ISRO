@@ -1,0 +1,259 @@
+/* ═══════════════════════════════════════════════════════════════
+   ISRO Climate Digital Twin — Map-Specific Styles
+   Leaflet overrides, markers, tooltips, canvas layer
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ─── Leaflet Overrides ────────────────────────────────────── */
+.leaflet-container {
+    background: var(--bg-primary) !important;
+    font-family: var(--font-sans) !important;
+}
+
+/* Zoom Controls */
+.leaflet-control-zoom {
+    border: none !important;
+    box-shadow: none !important;
+}
+.leaflet-control-zoom a {
+    background: rgba(12, 18, 34, 0.9) !important;
+    backdrop-filter: blur(10px);
+    color: var(--text-secondary) !important;
+    border: 1px solid var(--border-glass) !important;
+    width: 32px !important;
+    height: 32px !important;
+    line-height: 32px !important;
+    font-size: 16px !important;
+    transition: var(--transition-fast);
+}
+.leaflet-control-zoom a:hover {
+    background: rgba(12, 18, 34, 0.95) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--accent-blue) !important;
+}
+.leaflet-control-zoom-in {
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0 !important;
+    border-bottom: none !important;
+}
+.leaflet-control-zoom-out {
+    border-radius: 0 0 var(--radius-sm) var(--radius-sm) !important;
+}
+
+/* Attribution */
+.leaflet-control-attribution {
+    background: rgba(12, 18, 34, 0.8) !important;
+    backdrop-filter: blur(10px);
+    color: var(--text-dim) !important;
+    font-size: 0.58rem !important;
+    padding: 2px 8px !important;
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+}
+.leaflet-control-attribution a {
+    color: var(--text-secondary) !important;
+}
+
+/* ─── Canvas Overlay ───────────────────────────────────────── */
+.climate-canvas-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    z-index: 200;
+    mix-blend-mode: screen;
+}
+
+/* ─── Station Markers ──────────────────────────────────────── */
+.station-marker {
+    transition: all 0.3s ease;
+}
+
+.pulse-marker {
+    animation: stationPulse 3s ease-in-out infinite;
+}
+
+@keyframes stationPulse {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4);
+    }
+    50% {
+        box-shadow: 0 0 0 8px rgba(16, 185, 129, 0);
+    }
+}
+
+/* ─── Station Tooltips ─────────────────────────────────────── */
+.station-tooltip {
+    background: rgba(12, 18, 34, 0.95) !important;
+    backdrop-filter: blur(15px);
+    border: 1px solid var(--border-glass) !important;
+    border-radius: var(--radius-md) !important;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4) !important;
+    padding: 0 !important;
+    color: var(--text-primary) !important;
+}
+
+.station-tooltip .leaflet-tooltip-tip {
+    display: none;
+}
+
+.tooltip-card {
+    padding: 10px 14px;
+    min-width: 180px;
+}
+
+.tooltip-header {
+    font-weight: 600;
+    font-size: 0.8rem;
+    color: var(--text-primary);
+    margin-bottom: 2px;
+}
+
+.tooltip-state {
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border-glass);
+}
+
+.tooltip-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 12px;
+    font-size: 0.72rem;
+    font-family: var(--font-mono);
+    color: var(--text-secondary);
+}
+
+/* ─── Leaflet Popup Override ───────────────────────────────── */
+.leaflet-popup-content-wrapper {
+    background: rgba(12, 18, 34, 0.95) !important;
+    backdrop-filter: blur(15px);
+    border: 1px solid var(--border-glass) !important;
+    border-radius: var(--radius-md) !important;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4) !important;
+    color: var(--text-primary) !important;
+}
+
+.leaflet-popup-tip {
+    background: rgba(12, 18, 34, 0.95) !important;
+    border: 1px solid var(--border-glass) !important;
+}
+
+.leaflet-popup-close-button {
+    color: var(--text-dim) !important;
+}
+
+/* ─── Layer Control ────────────────────────────────────────── */
+.leaflet-control-layers {
+    background: rgba(12, 18, 34, 0.95) !important;
+    backdrop-filter: blur(15px);
+    border: 1px solid var(--border-glass) !important;
+    border-radius: var(--radius-md) !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3) !important;
+    color: var(--text-secondary) !important;
+}
+
+.leaflet-control-layers-toggle {
+    background-color: rgba(12, 18, 34, 0.9) !important;
+    border: 1px solid var(--border-glass) !important;
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: var(--radius-sm) !important;
+}
+
+/* ─── Satellite Coverage Ring ──────────────────────────────── */
+.satellite-ring {
+    animation: satelliteRing 4s ease-out forwards;
+}
+
+@keyframes satelliteRing {
+    0% {
+        opacity: 0.8;
+        stroke-dasharray: 0 1000;
+    }
+    50% {
+        opacity: 0.5;
+    }
+    100% {
+        opacity: 0;
+        stroke-dasharray: 1000 0;
+    }
+}
+
+/* ─── Wind Particle Animation ──────────────────────────────── */
+.wind-particle {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.4);
+    pointer-events: none;
+    animation: windFlow 3s linear infinite;
+}
+
+@keyframes windFlow {
+    0% {
+        opacity: 0;
+        transform: translate(0, 0);
+    }
+    10% {
+        opacity: 0.6;
+    }
+    90% {
+        opacity: 0.6;
+    }
+    100% {
+        opacity: 0;
+        transform: translate(var(--wind-dx, 30px), var(--wind-dy, -10px));
+    }
+}
+
+/* ─── Map Overlay Labels ───────────────────────────────────── */
+.map-label {
+    background: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    font-size: 0.6rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.35);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    white-space: nowrap;
+}
+
+.map-label-city {
+    font-size: 0.65rem;
+    color: rgba(255, 255, 255, 0.5);
+    font-weight: 600;
+    text-shadow: 0 0 4px rgba(0, 0, 0, 0.8);
+}
+
+/* ─── Data Density Heatmap ─────────────────────────────────── */
+.data-density-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    opacity: 0.6;
+    z-index: 201;
+}
+
+/* ─── Isoline Labels ───────────────────────────────────────── */
+.isoline-label {
+    background: rgba(0, 0, 0, 0.6) !important;
+    border: none !important;
+    border-radius: 3px !important;
+    padding: 1px 4px !important;
+    font-size: 0.55rem !important;
+    font-family: var(--font-mono) !important;
+    color: rgba(255, 255, 255, 0.7) !important;
+    box-shadow: none !important;
+}
+
+/* ─── Scale Control ────────────────────────────────────────── */
+.leaflet-control-scale-line {
+    background: rgba(12, 18, 34, 0.8) !important;
+    border-color: rgba(255, 255, 255, 0.2) !important;
+    color: var(--text-dim) !important;
+    font-size: 0.6rem !important;
+    padding: 1px 6px !important;
+}
