@@ -170,7 +170,12 @@ class App {
         // Update status indicators
         const statusEl = document.getElementById('system-status');
         if (statusEl) {
-            statusEl.innerHTML = '<span class="status-led live"></span> SYSTEM NOMINAL';
+            if (window.apiService && window.apiService.initialized) {
+                statusEl.innerHTML = '<span class="status-led live"></span> LIVE API DATA';
+                statusEl.style.color = '#00ffcc';
+            } else {
+                statusEl.innerHTML = '<span class="status-led live"></span> SYSTEM NOMINAL';
+            }
             statusEl.classList.add('live');
         }
 

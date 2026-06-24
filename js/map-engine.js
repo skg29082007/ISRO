@@ -335,6 +335,26 @@ class ClimateCanvasLayer extends L.Layer {
         
         const ctx = this._canvas.getContext('2d');
         ctx.clearRect(0, 0, this._canvas.width, this._canvas.height);
+
+        // Save context before clipping
+        ctx.save();
+
+        // Clip to India Outline to make the layer fit exactly within India
+        if (typeof INDIA_GEO !== 'undefined' && INDIA_GEO.outline) {
+            ctx.beginPath();
+            let first = true;
+            for (const pt of INDIA_GEO.outline) {
+                const p = this._map.latLngToContainerPoint([pt[1], pt[0]]);
+                if (first) {
+                    ctx.moveTo(p.x, p.y);
+                    first = false;
+                } else {
+                    ctx.lineTo(p.x, p.y);
+                }
+            }
+            ctx.closePath();
+            ctx.clip();
+        }
         
         const grid = this._data;
         const map = this._map;
@@ -374,6 +394,7 @@ class ClimateCanvasLayer extends L.Layer {
             ctx.fillStyle = `rgba(${colorArr[0]},${colorArr[1]},${colorArr[2]},${colorArr[3] * this._opacity})`;
             ctx.fillRect(nw.x, nw.y, w, h);
         }
+        ctx.restore();
     }
 }
 

@@ -24,6 +24,11 @@ class DataSimulator {
         this.resetScenario();
         this.buildGrid();
         this.initialized = true;
+        
+        // Start real data fetch
+        if (window.apiService) {
+            window.apiService.fetchRealData(this.stations);
+        }
     }
 
     resetScenario() {
@@ -85,8 +90,28 @@ class DataSimulator {
                     s_soilMoisture: 0, s_ndvi: 0, s_droughtSpi: 0,
                     s_floodRisk: 0,
                     // Derived indices
-                    droughtSpi: 0, floodRisk: 0
+                    droughtSpi: 0, floodRisk: 0,
+                    idwWeights: []
                 });
+            }
+        }
+
+        // Pre-calculate IDW weights for each cell against all stations
+        if (this.stations && this.stations.length > 0) {
+            for (const cell of this.grid.cells) {
+                if (!cell.isLand && !cell.isOcean) continue;
+                let totalWeight = 0;
+                for (const st of this.stations) {
+                    const dx = cell.lon - st.lon;
+                    const dy = cell.lat - st.lat;
+                    let d2 = dx*dx + dy*dy;
+                    if (d2 < 0.0001) d2 = 0.0001;
+                    const weight = 1.0 / (d2 * d2); // IDW Power 4
+                    cell.idwWeights.push({ id: st.id, weight });
+                    totalWeight += weight;
+                }
+                // Normalize
+                cell.idwWeights.forEach(w => w.weight /= totalWeight);
             }
         }
     }
@@ -189,8 +214,20 @@ class DataSimulator {
     update() {
         const now = Date.now();
         const dt = (now - this.lastUpdate) / 1000; // real seconds elapsed
-        this.simTime += dt * this.simSpeed * 1000;  // advance sim time
         this.lastUpdate = now;
+
+        if (window.ui) {
+            if (window.ui.playing) {
+                window.ui.timelinePosition += (dt * this.simSpeed) / 3600;
+                if (window.ui.timelinePosition > 6) window.ui.timelinePosition = -24; // loop back
+                const slider = document.getElementById('timeline-slider');
+                if (slider) slider.value = window.ui.timelinePosition;
+                window.ui.updateTimelineLabel();
+            }
+            this.simTime = Date.now() + window.ui.timelinePosition * 3600000;
+        } else {
+            this.simTime += dt * this.simSpeed * 1000;
+        }
 
         if (!this.grid) return;
 
@@ -213,40 +250,40 @@ class DataSimulator {
         const noise = this.fractalNoise(cell.lat * 0.5, cell.lon * 0.5, 3, timeSeed);
         const noise2 = this.fractalNoise(cell.lat * 0.3, cell.lon * 0.3, 2, timeSeed + 50);
 
-        // Diurnal cycle
-        const diurnalTemp = Math.sin((time.hourOfDay - 6) * Math.PI / 12) * 5; // ±5°C day/night
-        const diurnalRain = Math.cos((time.hourOfDay - 15) * Math.PI / 12) * 0.3 + 0.7; // Afternoon peak
-
-        // Temperature
-        cell.temperature = clim.temperature + diurnalTemp + (noise - 0.5) * 4;
-
-        // Rainfall (mm/day)
-        let rainBase = clim.rainfall * diurnalRain;
-        // Add spatial noise for convective systems
-        const convective = Math.max(0, noise2 - 0.6) * 80;
-        cell.rainfall = Math.max(0, rainBase + convective + (noise - 0.5) * 10);
-
-        // Humidity
-        cell.humidity = Math.min(98, Math.max(20, clim.humidity + (noise - 0.5) * 15 + cell.rainfall * 0.5));
-
-        // Wind
-        if (cell.isLand) {
-            // Monsoon westerlies during JJAS
-            const monsoonStr = (time.month >= 5 && time.month <= 8) ? 1.0 : 0.3;
-            cell.windDir = 240 + (noise - 0.5) * 60; // SW monsoon direction
-            cell.windSpeed = (8 + noise * 15) * monsoonStr + (1 - monsoonStr) * (3 + noise * 8);
+        if (window.apiService && window.apiService.initialized) {
+            // Real API Data Interpolation
+            let t = 0, h = 0, r = 0, w = 0, c = 0;
+            let valid = false;
+            for (const hw of cell.idwWeights) {
+                const data = window.apiService.getStationDataAtTime(hw.id, this.simTime);
+                if (data) {
+                    t += data.temp * hw.weight;
+                    h += data.humidity * hw.weight;
+                    r += data.rain * hw.weight;
+                    w += data.wind * hw.weight;
+                    c += data.cloud * hw.weight;
+                    valid = true;
+                }
+            }
+            if (valid) {
+                cell.temperature = t;
+                cell.humidity = h;
+                cell.rainfall = r;
+                cell.windSpeed = w;
+                cell.cloudCover = c;
+                // Keep procedural wind direction for now as Open-Meteo provides it but we didn't fetch it
+                cell.windDir = 240 + (noise - 0.5) * 60; 
+                
+                if (cell.isOcean) {
+                    const baseSst = 27 + (1 - Math.abs(cell.lat - 15) / 20) * 3;
+                    cell.sst = baseSst + Math.sin(time.month * Math.PI / 6) * 2 + (noise - 0.5) * 1.5;
+                }
+            } else {
+                this._proceduralUpdate(cell, time, clim, noise, noise2);
+            }
+        } else {
+            this._proceduralUpdate(cell, time, clim, noise, noise2);
         }
-
-        // SST (ocean cells only)
-        if (cell.isOcean) {
-            const baseSst = 27 + (1 - Math.abs(cell.lat - 15) / 20) * 3;
-            cell.sst = baseSst + Math.sin(time.month * Math.PI / 6) * 2 + (noise - 0.5) * 1.5;
-            cell.windSpeed = 10 + noise * 20;
-            cell.windDir = 220 + (noise - 0.5) * 80;
-        }
-
-        // Cloud cover (correlated with rainfall)
-        cell.cloudCover = Math.min(100, Math.max(0, cell.rainfall * 3 + cell.humidity * 0.3 + (noise - 0.5) * 20));
 
         // Soil moisture (land only, accumulates from rainfall)
         if (cell.isLand) {
@@ -278,6 +315,44 @@ class DataSimulator {
         cell.floodRisk = Math.min(4, Math.max(0, (cell.rainfall - 50) / 30));
         if (cell.rainfall > 100) cell.floodRisk = Math.min(4, cell.floodRisk + 1);
     }
+
+    _proceduralUpdate(cell, time, clim, noise, noise2) {
+        // Diurnal cycle
+        const diurnalTemp = Math.sin((time.hourOfDay - 6) * Math.PI / 12) * 5; // ±5°C day/night
+        const diurnalRain = Math.cos((time.hourOfDay - 15) * Math.PI / 12) * 0.3 + 0.7; // Afternoon peak
+
+        // Temperature
+        cell.temperature = clim.temperature + diurnalTemp + (noise - 0.5) * 4;
+
+        // Rainfall (mm/day)
+        let rainBase = clim.rainfall * diurnalRain;
+        // Add spatial noise for convective systems
+        const convective = Math.max(0, noise2 - 0.6) * 80;
+        cell.rainfall = Math.max(0, rainBase + convective + (noise - 0.5) * 10);
+
+        // Humidity
+        cell.humidity = Math.min(98, Math.max(20, clim.humidity + (noise - 0.5) * 15 + cell.rainfall * 0.5));
+
+        // Wind
+        if (cell.isLand) {
+            const monsoonStr = (time.month >= 5 && time.month <= 8) ? 1.0 : 0.3;
+            cell.windDir = 240 + (noise - 0.5) * 60; // SW monsoon direction
+            cell.windSpeed = (8 + noise * 15) * monsoonStr + (1 - monsoonStr) * (3 + noise * 8);
+        }
+
+        // SST (ocean cells only)
+        if (cell.isOcean) {
+            const baseSst = 27 + (1 - Math.abs(cell.lat - 15) / 20) * 3;
+            cell.sst = baseSst + Math.sin(time.month * Math.PI / 6) * 2 + (noise - 0.5) * 1.5;
+            cell.windSpeed = 10 + noise * 20;
+            cell.windDir = 220 + (noise - 0.5) * 80;
+        }
+
+        // Cloud cover (correlated with rainfall)
+        cell.cloudCover = Math.min(100, Math.max(0, cell.rainfall * 3 + cell.humidity * 0.3 + (noise - 0.5) * 20));
+    }
+
+
 
     // ─── Update Cell with Scenario Perturbations ────────────
     updateCellScenario(cell, time, timeSeed) {

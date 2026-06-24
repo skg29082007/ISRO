@@ -58,7 +58,7 @@
     left: 0;
     pointer-events: none;
     z-index: 200;
-    mix-blend-mode: screen;
+    filter: blur(25px) brightness(0.9);
 }
 
 /* ─── Station Markers ──────────────────────────────────────── */
