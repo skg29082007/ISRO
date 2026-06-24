@@ -13,7 +13,7 @@ class DataSimulator {
         this.stations = [];
         this.reservoirs = [];
         this.scenarioParams = {};
-        this.noiseCache = {};
+        this.noiseCache = new Map();
         this.initialized = false;
     }
 
@@ -91,10 +91,9 @@ class DataSimulator {
         }
     }
 
-    // ─── Perlin-like Noise (simplified) ─────────────────────
     noise2D(x, y, seed = 0) {
         const key = `${Math.floor(x*100)}_${Math.floor(y*100)}_${seed}`;
-        if (this.noiseCache[key] !== undefined) return this.noiseCache[key];
+        if (this.noiseCache.has(key)) return this.noiseCache.get(key);
         
         // Simple hash-based noise
         let n = Math.sin(x * 12.9898 + y * 78.233 + seed * 43.758) * 43758.5453;
@@ -106,8 +105,8 @@ class DataSimulator {
         n = (n + (n2 - Math.floor(n2)) + (n3 - Math.floor(n3))) / 3;
         
         // Cache (limit size)
-        if (Object.keys(this.noiseCache).length > 50000) this.noiseCache = {};
-        this.noiseCache[key] = n;
+        if (this.noiseCache.size > 50000) this.noiseCache.clear();
+        this.noiseCache.set(key, n);
         return n;
     }
 

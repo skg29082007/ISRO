@@ -181,7 +181,10 @@ const CONFIG = {
             sstArabian:   { min: -1.5, max: 1.5, step: 0.1, default: 0, unit: '°C', label: 'SST Anomaly (Arabian Sea)', icon: '🌊' },
             soilMoisture: { min: -40, max: 40, step: 1, default: 0, unit: '%', label: 'Soil Moisture Change', icon: '💧' },
             co2:          { min: 400, max: 600, step: 5, default: 420, unit: 'ppm', label: 'CO₂ Concentration', icon: '🏭' },
-            urbanHeat:    { min: 0, max: 4, step: 0.1, default: 0, unit: '°C', label: 'Urban Heat Island', icon: '🏙️' }
+            urbanHeat:    { min: 0, max: 4, step: 0.1, default: 0, unit: '°C', label: 'Urban Heat Island', icon: '🏙️' },
+            albedo:       { min: -10, max: 10, step: 0.5, default: 0, unit: '%', label: 'Surface Albedo Mod', icon: '🪞' },
+            aerosolOD:    { min: 0, max: 1, step: 0.05, default: 0.2, unit: 'AOD', label: 'Aerosol Optical Depth', icon: '🌫️' },
+            carbonTax:    { min: 0, max: 200, step: 10, default: 0, unit: '$/t', label: 'Carbon Tax Policy Rate', icon: '💰' }
         },
         presets: {
             'drought2009':     { label: '🏜️ Monsoon Deficit 2009', rainfall: -23, monsoonDelay: 12, sstBob: 0.5, temperature: 1.2 },
@@ -194,13 +197,13 @@ const CONFIG = {
 
     // ─── Data Source Definitions ─────────────────────────────
     dataSources: [
-        { id: 'insat',   name: 'INSAT-3D/3DR',  color: '#3b82f6', icon: '🛰️', interval: 1800, type: 'Satellite Imagery' },
-        { id: 'imd',     name: 'IMD Stations',   color: '#10b981', icon: '📡', interval: 10800, type: 'Ground Network' },
-        { id: 'oceansat',name: 'Oceansat-3',     color: '#06b6d4', icon: '🌊', interval: 21600, type: 'Scatterometer' },
-        { id: 'ncmrwf',  name: 'NCMRWF NCUM',   color: '#8b5cf6', icon: '🖥️', interval: 21600, type: 'Model Forecast' },
-        { id: 'bhuvan',  name: 'Bhuvan/NRSC',   color: '#f59e0b', icon: '🗺️', interval: 86400, type: 'Land Cover' },
-        { id: 'megha',   name: 'Megha-Tropiques',color: '#ec4899', icon: '📡', interval: 10800, type: 'Microwave' },
-        { id: 'scatsat', name: 'SCATSAT-1',      color: '#14b8a6', icon: '🌬️', interval: 21600, type: 'Wind Vectors' }
+        { id: 'insat',   name: 'INSAT-3D/3DR',  color: '#3b82f6', icon: 'satellite', interval: 1800, type: 'Satellite Imagery' },
+        { id: 'imd',     name: 'IMD Stations',   color: '#10b981', icon: 'radio-tower', interval: 10800, type: 'Ground Network' },
+        { id: 'oceansat',name: 'Oceansat-3',     color: '#06b6d4', icon: 'waves', interval: 21600, type: 'Scatterometer' },
+        { id: 'ncmrwf',  name: 'NCMRWF NCUM',   color: '#8b5cf6', icon: 'monitor', interval: 21600, type: 'Model Forecast' },
+        { id: 'bhuvan',  name: 'Bhuvan/NRSC',   color: '#f59e0b', icon: 'map', interval: 86400, type: 'Land Cover' },
+        { id: 'megha',   name: 'Megha-Tropiques',color: '#ec4899', icon: 'satellite-dish', interval: 10800, type: 'Microwave' },
+        { id: 'scatsat', name: 'SCATSAT-1',      color: '#14b8a6', icon: 'wind', interval: 21600, type: 'Wind Vectors' }
     ],
 
     // ─── Climate Variable Layer Definitions ─────────────────

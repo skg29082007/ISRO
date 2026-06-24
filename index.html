@@ -10,6 +10,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     
     <!-- Leaflet CSS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -30,7 +32,7 @@
 <!-- ═══════════════════════════════════════════════════════════ -->
 <div id="loading-overlay">
     <div class="loading-content">
-        <div class="loading-icon">🛰️</div>
+        <div class="loading-icon"><i data-lucide="satellite" stroke-width="1.5" width="48" height="48"></i></div>
         <div class="loading-text">ISRO Climate Digital Twin</div>
         <div class="loading-sub">Initializing India's AI-Powered Climate Intelligence Platform</div>
         <div class="loading-bar"></div>
@@ -62,7 +64,7 @@
     <!-- ─── TOP BAR ──────────────────────────────────────────── -->
     <header id="top-bar">
         <div class="brand">
-            <span class="brand-icon">🛰️</span>
+            <span class="brand-icon"><i data-lucide="satellite"></i></span>
             <div>
                 <div class="brand-name">ISRO Climate Digital Twin</div>
                 <div class="brand-sub">National Climate Intelligence Platform</div>
@@ -88,37 +90,37 @@
     <!-- ─── SIDEBAR NAVIGATION ───────────────────────────────── -->
     <nav id="sidebar">
         <div class="nav-item active" data-module="climate" title="Climate Overview">
-            🌍
+            <i data-lucide="globe"></i>
             <span class="nav-tooltip">Climate Overview [1]</span>
         </div>
         <div class="nav-item" data-module="nowcast" title="AI Nowcasting">
-            🤖
+            <i data-lucide="bot"></i>
             <span class="nav-tooltip">AI Nowcasting [2]</span>
         </div>
         <div class="nav-item" data-module="impact" title="Impact Analysis">
-            ⚡
+            <i data-lucide="zap"></i>
             <span class="nav-tooltip">Impact Analysis [3]</span>
         </div>
         <div class="nav-item" data-module="scenario" title="What-If Scenarios">
-            🔬
+            <i data-lucide="flask-conical"></i>
             <span class="nav-tooltip">What-If Scenarios [4]</span>
         </div>
         <div class="nav-item" data-module="agents" title="AI Agent System">
-            🤝
+            <i data-lucide="network"></i>
             <span class="nav-tooltip">AI Agents [5]</span>
         </div>
         <div class="nav-item" data-module="architecture" title="System Architecture">
-            🏗️
+            <i data-lucide="layers"></i>
             <span class="nav-tooltip">Architecture [6]</span>
         </div>
         <div class="nav-item" data-module="about" title="About / Credits">
-            ℹ️
+            <i data-lucide="info"></i>
             <span class="nav-tooltip">About [7]</span>
         </div>
     </nav>
 
     <!-- ─── MAP CONTAINER ────────────────────────────────────── -->
-    <main id="map-container">
+    <main id="map-container" class="map-grid">
         <div id="map"></div>
         <div id="map-split"></div>
         <div id="split-divider"></div>
@@ -151,52 +153,50 @@
             <div class="stat-grid">
                 <div class="stat-card">
                     <div class="stat-icon">🌡️</div>
-                    <div class="stat-label">Avg Temperature</div>
-                    <div class="stat-value" id="stat-avg-temp">--</div>
+                    <div class="stat-label">Avg Temp</div>
+                    <div class="stat-value" id="stat-avg-temp">28.5°C</div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-icon">🌧️</div>
-                    <div class="stat-label">Avg Rainfall</div>
-                    <div class="stat-value" id="stat-avg-rain">--</div>
+                    <div class="stat-label">Avg Rain</div>
+                    <div class="stat-value" id="stat-avg-rain">8.2 mm</div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-icon">📊</div>
-                    <div class="stat-label">Rain Departure</div>
-                    <div class="stat-value" id="stat-rain-departure">--</div>
+                    <div class="stat-icon">💧</div>
+                    <div class="stat-label">Humidity</div>
+                    <div class="stat-value" id="stat-avg-humidity">65%</div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-icon">🏜️</div>
-                    <div class="stat-label">Drought Stress</div>
-                    <div class="stat-value" id="stat-drought-pct">--</div>
+                    <div class="stat-icon">💨</div>
+                    <div class="stat-label">Wind Spd</div>
+                    <div class="stat-value" id="stat-avg-wind">12 km/h</div>
                 </div>
             </div>
 
             <!-- Layer Switcher -->
             <div class="chart-title">Map Layer</div>
             <div class="layer-grid">
-                <button class="layer-btn active" data-layer="rainfall" onclick="ui.switchLayer('rainfall')">🌧️ Rainfall</button>
-                <button class="layer-btn" data-layer="temperature" onclick="ui.switchLayer('temperature')">🌡️ Temperature</button>
-                <button class="layer-btn" data-layer="humidity" onclick="ui.switchLayer('humidity')">💧 Humidity</button>
-                <button class="layer-btn" data-layer="windSpeed" onclick="ui.switchLayer('windSpeed')">💨 Wind</button>
-                <button class="layer-btn" data-layer="cloudCover" onclick="ui.switchLayer('cloudCover')">☁️ Cloud</button>
-                <button class="layer-btn" data-layer="sst" onclick="ui.switchLayer('sst')">🌊 SST</button>
-                <button class="layer-btn" data-layer="soilMoisture" onclick="ui.switchLayer('soilMoisture')">🟤 Soil</button>
-                <button class="layer-btn" data-layer="ndvi" onclick="ui.switchLayer('ndvi')">🌿 NDVI</button>
-                <button class="layer-btn" data-layer="droughtSpi" onclick="ui.switchLayer('droughtSpi')">🏜️ Drought</button>
-                <button class="layer-btn" data-layer="floodRisk" onclick="ui.switchLayer('floodRisk')">🌊 Flood</button>
+                <button class="layer-btn active" data-layer="rainfall" onclick="ui.switchLayer('rainfall')"><i data-lucide="cloud-rain" style="width: 14px; height: 14px; margin-right: 4px; vertical-align: middle;"></i> Rainfall</button>
+                <button class="layer-btn" data-layer="temperature" onclick="ui.switchLayer('temperature')"><i data-lucide="thermometer" style="width: 14px; height: 14px; margin-right: 4px; vertical-align: middle;"></i> Temperature</button>
+                <button class="layer-btn" data-layer="humidity" onclick="ui.switchLayer('humidity')"><i data-lucide="droplets" style="width: 14px; height: 14px; margin-right: 4px; vertical-align: middle;"></i> Humidity</button>
+                <button class="layer-btn" data-layer="windSpeed" onclick="ui.switchLayer('windSpeed')"><i data-lucide="wind" style="width: 14px; height: 14px; margin-right: 4px; vertical-align: middle;"></i> Wind</button>
+                <button class="layer-btn" data-layer="cloudCover" onclick="ui.switchLayer('cloudCover')"><i data-lucide="cloud" style="width: 14px; height: 14px; margin-right: 4px; vertical-align: middle;"></i> Cloud</button>
+                <button class="layer-btn" data-layer="sst" onclick="ui.switchLayer('sst')"><i data-lucide="waves" style="width: 14px; height: 14px; margin-right: 4px; vertical-align: middle;"></i> SST</button>
+                <button class="layer-btn" data-layer="soilMoisture" onclick="ui.switchLayer('soilMoisture')"><i data-lucide="sprout" style="width: 14px; height: 14px; margin-right: 4px; vertical-align: middle;"></i> Soil</button>
+                <button class="layer-btn" data-layer="ndvi" onclick="ui.switchLayer('ndvi')"><i data-lucide="leaf" style="width: 14px; height: 14px; margin-right: 4px; vertical-align: middle;"></i> NDVI</button>
+                <button class="layer-btn" data-layer="droughtSpi" onclick="ui.switchLayer('droughtSpi')"><i data-lucide="sun-dim" style="width: 14px; height: 14px; margin-right: 4px; vertical-align: middle;"></i> Drought</button>
+                <button class="layer-btn" data-layer="floodRisk" onclick="ui.switchLayer('floodRisk')"><i data-lucide="waves" style="width: 14px; height: 14px; margin-right: 4px; vertical-align: middle;"></i> Flood</button>
             </div>
 
             <!-- Data Sources Status -->
             <div class="chart-title" style="margin-top: 8px">Data Ingestion Pipeline</div>
-            <div id="climate-pipeline" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px;">
-                <!-- Filled by JS -->
-            </div>
+            <div id="climate-pipeline" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px;"></div>
 
             <!-- Quick Stats -->
             <div class="chart-title">Station Alerts</div>
             <div id="station-alerts" style="max-height:160px; overflow-y:auto;">
                 <div style="font-size:0.72rem; color:var(--text-dim); padding:8px; text-align:center;">
-                    Loading station data...
+                    System Nominal: 55/55 Active
                 </div>
             </div>
         </div>
@@ -204,46 +204,33 @@
         <!-- ═══ AI NOWCASTING PANEL ═══ -->
         <div id="panel-nowcast" class="panel-section">
             <div class="panel-title">🤖 AI Nowcasting Engine</div>
-            <div id="nowcast-content">
-                <!-- Populated by ui.showNowcastPanel() -->
-            </div>
+            <div id="nowcast-content"></div>
         </div>
 
         <!-- ═══ IMPACT ANALYSIS PANEL ═══ -->
         <div id="panel-impact" class="panel-section">
             <div class="panel-title">⚡ Sectoral Impact Analysis</div>
-            <div id="impact-content">
-                <!-- Populated by impactModules.buildUI() -->
-            </div>
+            <div id="impact-content"></div>
         </div>
 
         <!-- ═══ SCENARIO PANEL ═══ -->
         <div id="panel-scenario" class="panel-section">
             <div class="panel-title">🔬 What-If Scenario Engine</div>
-            <div id="scenario-sliders">
-                <!-- Populated by scenarioEngine.buildUI() -->
-            </div>
+            <div id="scenario-sliders"></div>
             <div id="scenario-results"></div>
         </div>
 
         <!-- ═══ AI AGENT SYSTEM PANEL ═══ -->
         <div id="panel-agents" class="panel-section">
             <div class="panel-title">🤝 AI Agent System</div>
-            <div id="agent-system-content">
-                <!-- Populated by agentSystem.buildUI() -->
-            </div>
+            <div id="agent-system-content"></div>
         </div>
 
         <!-- ═══ ARCHITECTURE PANEL ═══ -->
         <div id="panel-architecture" class="panel-section">
             <div class="panel-title">🏗️ System Architecture</div>
-            <div style="font-size:0.72rem; color:var(--text-dim); margin-bottom:12px;">
-                6-Layer Architecture · Click any layer to navigate
-            </div>
-            <div id="arch-container">
-                <!-- Populated by chartManager.createArchitectureDiagram() -->
-            </div>
-
+            <div style="font-size:0.72rem; color:var(--text-dim); margin-bottom:12px;">6-Layer Architecture · Click any layer to navigate</div>
+            <div id="arch-container"></div>
             <div style="margin-top:16px;">
                 <div class="chart-title">Technology Stack</div>
                 <div style="display:flex; flex-wrap:wrap; gap:6px;">
@@ -262,13 +249,12 @@
                     <span class="layer-btn" style="cursor:default">Cloud Pub/Sub</span>
                 </div>
             </div>
-
             <div style="margin-top:16px;">
                 <div class="chart-title">Key Innovations</div>
                 <ul style="font-size:0.72rem; color:var(--text-secondary); padding-left:16px; line-height:1.8;">
                     <li>Multi-Agent AI orchestration with autonomous chain-of-thought reasoning</li>
                     <li>Gemini Pro for multimodal satellite imagery analysis</li>
-                    <li>TensorFlow.js in-browser ConvLSTM & SRGAN inference</li>
+                    <li>TensorFlow.js in-browser ConvLSTM &amp; SRGAN inference</li>
                     <li>Google Earth Engine for satellite data processing pipeline</li>
                     <li>Physics-Informed Neural Networks for atmosphere simulation</li>
                     <li>SRGAN super-resolution: 25km → 4km downscaling</li>
@@ -281,30 +267,15 @@
         <!-- ═══ ABOUT PANEL ═══ -->
         <div id="panel-about" class="panel-section">
             <div class="panel-title">ℹ️ About This System</div>
-            
             <div style="padding:16px; background:var(--bg-glass); border-radius:var(--radius-md); border:1px solid var(--border-glass); margin-bottom:14px;">
                 <div style="font-size:1rem; font-weight:700; margin-bottom:8px;">🛰️ Climate Digital Twin for India</div>
-                <p style="font-size:0.78rem; color:var(--text-secondary); line-height:1.7; margin-bottom:12px;">
-                    A living, breathing virtual copy of India's climate system that updates itself with real observations 
-                    from ISRO satellites and IMD ground stations. Uses AI/ML to merge datasets, correct errors, and run 
-                    accelerated "what-if" simulations for decision support.
-                </p>
-                <p style="font-size:0.78rem; color:var(--text-secondary); line-height:1.7;">
-                    This prototype demonstrates the full architecture of a national-scale Climate Digital Twin, featuring 
-                    real-time data assimilation, AI-powered nowcasting, scenario simulation, and sectoral impact assessment 
-                    across agriculture, water resources, and disaster management.
-                </p>
+                <p style="font-size:0.78rem; color:var(--text-secondary); line-height:1.7; margin-bottom:12px;">A living, breathing virtual copy of India's climate system that updates itself with real observations from ISRO satellites and IMD ground stations. Uses AI/ML to merge datasets, correct errors, and run accelerated "what-if" simulations for decision support.</p>
+                <p style="font-size:0.78rem; color:var(--text-secondary); line-height:1.7;">This prototype demonstrates the full architecture of a national-scale Climate Digital Twin, featuring real-time data assimilation, AI-powered nowcasting, scenario simulation, and sectoral impact assessment.</p>
             </div>
-
             <div class="chart-title">Problem Statement</div>
             <div style="padding:12px; background:var(--bg-glass); border-radius:var(--radius-sm); border:1px solid var(--border-glass); border-left:3px solid var(--accent-blue); margin-bottom:14px;">
-                <p style="font-size:0.72rem; color:var(--text-secondary); line-height:1.6;">
-                    <strong>ISRO Challenge:</strong> Build a Climate Digital Twin powered by India's own national data infrastructure 
-                    (INSAT, Oceansat, IMD, Bhuvan) using AI to accelerate simulations, fill data gaps, and provide actionable 
-                    climate intelligence for policymakers, scientists, and disaster managers.
-                </p>
+                <p style="font-size:0.72rem; color:var(--text-secondary); line-height:1.6;"><strong>ISRO Challenge:</strong> Build a Climate Digital Twin powered by India's own national data infrastructure (INSAT, Oceansat, IMD, Bhuvan) using AI to accelerate simulations, fill data gaps, and provide actionable climate intelligence.</p>
             </div>
-
             <div class="chart-title">Core Capabilities</div>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px;">
                 <div class="metric-card"><span class="metric-icon">📡</span><span class="metric-label">Data Sources</span><span class="metric-value">8+</span></div>
@@ -314,35 +285,29 @@
                 <div class="metric-card"><span class="metric-icon">🤖</span><span class="metric-label">AI Models</span><span class="metric-value">4</span></div>
                 <div class="metric-card"><span class="metric-icon">📊</span><span class="metric-label">Impact Sectors</span><span class="metric-value">4</span></div>
             </div>
-
             <div class="chart-title">Google Technologies Used</div>
             <div style="padding:12px; background:rgba(66,133,244,0.06); border-radius:var(--radius-sm); border:1px solid rgba(66,133,244,0.2); margin-bottom:14px;">
                 <div style="display:grid; grid-template-columns:auto 1fr; gap:4px 10px; font-size:0.68rem;">
-                    <span style="color:#4285F4;font-weight:600;">✨ Gemini Pro</span><span style="color:var(--text-dim);">Multimodal climate analysis & NLP advisory</span>
-                    <span style="color:#4285F4;font-weight:600;">🧮 TensorFlow.js</span><span style="color:var(--text-dim);">In-browser ConvLSTM & SRGAN inference</span>
-                    <span style="color:#4285F4;font-weight:600;">🌍 Earth Engine</span><span style="color:var(--text-dim);">Satellite data processing & NDVI composites</span>
-                    <span style="color:#4285F4;font-weight:600;">☁️ Vertex AI</span><span style="color:var(--text-dim);">AutoML anomaly detection & model training</span>
+                    <span style="color:#4285F4;font-weight:600;">✨ Gemini Pro</span><span style="color:var(--text-dim);">Multimodal climate analysis &amp; NLP advisory</span>
+                    <span style="color:#4285F4;font-weight:600;">🧮 TensorFlow.js</span><span style="color:var(--text-dim);">In-browser ConvLSTM &amp; SRGAN inference</span>
+                    <span style="color:#4285F4;font-weight:600;">🌍 Earth Engine</span><span style="color:var(--text-dim);">Satellite data processing &amp; NDVI composites</span>
+                    <span style="color:#4285F4;font-weight:600;">☁️ Vertex AI</span><span style="color:var(--text-dim);">AutoML anomaly detection &amp; model training</span>
                     <span style="color:#4285F4;font-weight:600;">📊 BigQuery</span><span style="color:var(--text-dim);">Historical climate data warehouse</span>
                     <span style="color:#4285F4;font-weight:600;">⚡ Cloud Functions</span><span style="color:var(--text-dim);">Serverless alert dispatch</span>
                     <span style="color:#4285F4;font-weight:600;">📨 Cloud Pub/Sub</span><span style="color:var(--text-dim);">Real-time agent messaging</span>
                     <span style="color:#4285F4;font-weight:600;">🗺️ Google Maps SDK</span><span style="color:var(--text-dim);">Geospatial visualization</span>
                 </div>
             </div>
-
             <div class="chart-title">Agentic AI Architecture</div>
             <div style="padding:12px; background:rgba(139,92,246,0.06); border-radius:var(--radius-sm); border:1px solid rgba(139,92,246,0.2); margin-bottom:14px;">
-                <p style="font-size:0.72rem; color:var(--text-secondary); line-height:1.6; margin-bottom:8px;">
-                    <strong>4 Autonomous Agents</strong> operate with chain-of-thought reasoning, continuously ingesting data, 
-                    analyzing patterns, generating forecasts, and issuing actionable advisories — without human intervention.
-                </p>
+                <p style="font-size:0.72rem; color:var(--text-secondary); line-height:1.6; margin-bottom:8px;"><strong>4 Autonomous Agents</strong> operate with chain-of-thought reasoning, continuously ingesting data, analyzing patterns, generating forecasts, and issuing actionable advisories.</p>
                 <div style="display:grid; grid-template-columns:auto 1fr; gap:2px 8px; font-size:0.62rem;">
-                    <span>📡 Data Agent</span><span style="color:var(--text-dim);">Satellite & station fusion via Earth Engine</span>
+                    <span>📡 Data Agent</span><span style="color:var(--text-dim);">Satellite &amp; station fusion via Earth Engine</span>
                     <span>🧠 Analysis Agent</span><span style="color:var(--text-dim);">Pattern recognition via Gemini Pro</span>
                     <span>🎯 Advisory Agent</span><span style="color:var(--text-dim);">Alert generation via Cloud Functions</span>
                     <span>🔮 Forecast Agent</span><span style="color:var(--text-dim);">Prediction via TensorFlow.js + Cloud TPU</span>
                 </div>
             </div>
-
             <div class="chart-title">Keyboard Shortcuts</div>
             <div style="font-size:0.68rem; color:var(--text-dim); line-height:2;">
                 <div><kbd style="background:var(--bg-glass);padding:1px 6px;border-radius:3px;border:1px solid var(--border-glass);">1-7</kbd> Switch modules</div>

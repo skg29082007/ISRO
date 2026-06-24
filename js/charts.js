@@ -327,11 +327,11 @@ class ChartManager {
 
         const layerDefs = [
             { id: 'presentation', label: 'Presentation & Interface', sub: 'Dashboard · Scenario Config · Alerts · API', color: '#3b82f6', module: null },
-            { id: 'applications', label: 'Application & Decision Support', sub: 'Flood · Drought · Crop Yield · Water Resource', color: '#10b981', module: 'impact' },
-            { id: 'aiml', label: 'AI/ML Analytics', sub: 'Nowcasting · Downscaling · PINNs · Anomaly Detection', color: '#f59e0b', module: 'nowcast' },
-            { id: 'simulation', label: 'Simulation Core (Digital Twin)', sub: 'Atmosphere (T,u,v,q) · Ocean (SST) · Land', color: '#8b5cf6', module: 'climate' },
+            { id: 'applications', label: 'Application & Decision Support', sub: 'CWC Hydrology · Crop Yield (Kharif/Rabi) · NDMA Flood Alert', color: '#10b981', module: 'impact' },
+            { id: 'aiml', label: 'AI/ML Analytics', sub: 'Ensemble Modeling (GFS+ECMWF) · ERA5 Reanalysis · PINNs · Downscaling', color: '#f59e0b', module: 'nowcast' },
+            { id: 'simulation', label: 'Simulation Core (Digital Twin)', sub: 'Atmosphere (T,u,v,q) · Ocean (SST) · Land Surface (LULC, Soil)', color: '#8b5cf6', module: 'climate' },
             { id: 'fusion', label: 'Data Processing & Fusion', sub: 'Regridding · QC · Gap-filling · Feature Extraction', color: '#06b6d4', module: null },
-            { id: 'ingestion', label: 'Data Ingestion', sub: 'INSAT-3D · Oceansat · IMD · NCMRWF · Bhuvan', color: '#ec4899', module: null }
+            { id: 'ingestion', label: 'Data Ingestion', sub: 'INSAT-3D · Oceansat · IMD · NCMRWF · CWC · NRSC', color: '#ec4899', module: null }
         ];
 
         let html = '<div class="arch-diagram">';

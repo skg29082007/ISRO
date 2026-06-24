@@ -60,7 +60,12 @@ class App {
                 if (module) ui.switchModule(module);
             };
 
-            // 10. Start update cycle
+            // 10. Initialize Lucide icons
+            if (window.lucide) {
+                window.lucide.createIcons();
+            }
+
+            // 11. Start update cycle
             this.startUpdateCycle();
 
             // 11. Mark ready

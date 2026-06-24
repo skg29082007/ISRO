@@ -236,7 +236,7 @@ class UIController {
             container.innerHTML = sources.slice(0, 5).map(src => `
                 <div class="pipeline-source">
                     <span class="pipeline-dot ${src.status}"></span>
-                    <span class="pipeline-icon">${src.icon}</span>
+                    <span class="pipeline-icon"><i data-lucide="${src.icon}" style="width:14px; height:14px;"></i></span>
                     <span class="pipeline-name">${src.name.split(' ')[0]}</span>
                     <span class="pipeline-time">${src.lastUpdateStr}</span>
                 </div>
@@ -251,6 +251,9 @@ class UIController {
                     <span class="flow-dot-animated"></span>
                 </div>
             `;
+            if (window.lucide) {
+                window.lucide.createIcons({ root: container });
+            }
         };
 
         setInterval(update, 3000);
